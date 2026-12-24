@@ -7,6 +7,10 @@
 
 <h3 align="center">Rust for every screen.</h3>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/everyrust/.github/main/profile/greeting.svg" width="100%" alt="A crab sits on Rust code for a greeting. The same app appears with SwiftUI on iOS, Jetpack Compose on Android and HTML on the web. A name is typed, and Hello, world! becomes Hello, Tashi! on all three.">
+</p>
+
 Everyrust is a framework for building iOS, Android and web apps in Rust. You write the
 logic and the UI once, and each platform draws it with its own native components.
 
@@ -22,39 +26,49 @@ logic and the UI once, and each platform draws it with its own native components
 
 ## A whole app
 
+This is all the code of the app above.
+
 ```rust
 use everyrust_core::{App, Command, render::render};
-use everyrust_ui::prelude::*;
+use everyrust_ui::{ImageSource, prelude::*};
 
-everyrust_ui::export_app!(Counter);
+everyrust_ui::export_app!(Greeting);
+
+// A picture in the folder `src`.
+const CRAB: ImageSource = ImageSource::Embedded(include_bytes!("crab.png"));
 
 #[derive(Default)]
-pub struct Counter;
+pub struct Greeting;
 
 #[derive(Clone, Debug)]
 pub enum Event {
-    AddPressed,
+    NameChanged(String),
 }
 
-impl App for Counter {
+impl App for Greeting {
     type Event = Event;
-    type Model = u32;
+    type Model = String;
     type ViewModel = Node<Event>;
     type Effect = UiEffect;
 
-    fn update(&self, event: Event, count: &mut u32) -> Command<UiEffect, Event> {
+    fn update(&self, event: Event, name: &mut String) -> Command<UiEffect, Event> {
         match event {
-            Event::AddPressed => *count += 1,
+            Event::NameChanged(new) => *name = new,
         }
         render()
     }
 
-    fn view(&self, count: &u32) -> Node<Event> {
+    fn view(&self, name: &String) -> Node<Event> {
         let content = Column::new()
-            .child(Text::new(format!("Count: {count}")).title())
-            .child(Button::new("Add", Event::AddPressed).primary());
-        Screen::new("Counter", content).into()
+            .child(Image::new(CRAB, "A crab"))
+            .child(TextField::new("Your name", name, Event::NameChanged));
+        Screen::new(greeting(name), content).into()
     }
+}
+
+fn greeting(name: &str) -> String {
+    let who = if name.is_empty() { "world" } else { name };
+    format!("Hello, {who}!")
 }
 ```
 
