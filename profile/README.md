@@ -75,13 +75,12 @@ fn greeting(name: &str) -> String {
 ## Try it
 
 ```sh
-git clone https://github.com/everyrust/everyrust
-cargo install --path everyrust/everyrust_cli
+curl -fsSL https://raw.githubusercontent.com/everyrust/everyrust/main/install.sh | sh
 everyrust new my-app
 ```
 
-Keep the cloned folder, because new apps use the crates in it. The README in `my-app`
-says how to run the app on each platform.
+This works on macOS and Linux, and apps need [Rust](https://rustup.rs). The README in
+`my-app` says how to run the app on each platform.
 
 ## Learn more
 
